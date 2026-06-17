@@ -20,6 +20,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("https://devrepo.kakao.com/nexus/content/groups/public/") }
     }
 }
 
@@ -37,3 +38,5 @@ include(":feature:sample:impl")
 include(":feature:sample:api")
 include(":feature:home:impl")
 include(":feature:home:api")
+include(":feature:auth:impl")
+include(":feature:auth:api")
