@@ -7,15 +7,19 @@ plugins {
     alias(libs.plugins.mino.android.firebase)
 }
 
+val localProperties =
+    Properties().apply {
+        val localPropertiesFile = rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.inputStream().use { load(it) }
+        }
+    }
+
 // Maps SDK 키는 VCS에 올리지 않는 local.properties(MAPS_API_KEY)에서 읽어 Manifest placeholder로 주입한다.
-val mapsApiKey: String =
-    Properties()
-        .apply {
-            val localPropertiesFile = rootProject.file("local.properties")
-            if (localPropertiesFile.exists()) {
-                localPropertiesFile.inputStream().use { load(it) }
-            }
-        }.getProperty("MAPS_API_KEY", "")
+val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY", "")
+
+// Kakao 네이티브 앱 키는 local.properties(KAKAO_APP_KEY)에서 읽어 BuildConfig·Manifest placeholder로 주입한다.
+val kakaoAppKey: String = localProperties.getProperty("KAKAO_APP_KEY", "")
 
 android {
     namespace = "team.mino"
@@ -26,6 +30,8 @@ android {
         versionName = (project.findProperty("versionName") as? String) ?: "1.0"
 
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        manifestPlaceholders["KAKAO_APP_KEY"] = kakaoAppKey
+        buildConfigField("String", "KAKAO_APP_KEY", "\"$kakaoAppKey\"")
     }
 
     buildTypes {
@@ -49,6 +55,10 @@ dependencies {
     implementation(project(":feature:sample:api"))
     implementation(project(":feature:home:impl"))
     implementation(project(":feature:home:api"))
+    implementation(project(":feature:auth:impl"))
+    implementation(project(":feature:auth:api"))
+
+    implementation(libs.kakao.sdk.user)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
